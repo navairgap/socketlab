@@ -63,5 +63,17 @@ class FrameDecoderTests(unittest.TestCase):
             encode_frame(b"123", max_frame_size=2)
 
 
+
+    def test_rejects_invalid_frame_limits_and_non_bytes_input(self):
+        for limit in (True, -1):
+            with self.subTest(limit=limit), self.assertRaises(ValueError):
+                FrameDecoder(max_frame_size=limit)
+            with self.subTest(limit=limit), self.assertRaises(ValueError):
+                encode_frame(b"x", max_frame_size=limit)
+
+        decoder = FrameDecoder()
+        with self.assertRaises(TypeError):
+            decoder.feed("not bytes")
+
 if __name__ == "__main__":
     unittest.main()
