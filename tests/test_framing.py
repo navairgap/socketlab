@@ -64,6 +64,16 @@ class FrameDecoderTests(unittest.TestCase):
 
 
 
+    def test_accepts_non_contiguous_memoryview(self):
+        encoded = encode_frame(b"strided")
+        interleaved = bytearray()
+        for value in encoded:
+            interleaved.extend((value, 0))
+        view = memoryview(interleaved)[::2]
+        decoder = FrameDecoder()
+        self.assertEqual(decoder.feed(view), [b"strided"])
+        decoder.finish()
+
     def test_rejects_invalid_frame_limits_and_non_bytes_input(self):
         for limit in (True, -1):
             with self.subTest(limit=limit), self.assertRaises(ValueError):

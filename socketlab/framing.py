@@ -63,7 +63,12 @@ class FrameDecoder:
         if not isinstance(data, (bytes, bytearray, memoryview)):
             raise TypeError("data must be bytes-like")
 
-        view = memoryview(data).cast("B")
+        view = memoryview(data)
+        # Casting requires a C-contiguous view. Accept valid strided memoryviews
+        # too, copying only that uncommon input shape into a contiguous buffer.
+        if not view.c_contiguous:
+            view = memoryview(view.tobytes())
+        view = view.cast("B")
         position = 0
         frames: list[bytes] = []
 
